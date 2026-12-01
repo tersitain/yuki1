@@ -465,10 +465,11 @@ const PETS=[
  {n:'とら',c:['#ffab40','#e07a10'],d:['................','..kk........kk..','..kckk....kkck..','..kcckkkkkkcck..','..kccckcckccck..','..kcccccccccck..','..kkckcccckckk..','..kcckcccckcck..','..kkcwwppwwckk..','..kccwkwwkwcck..','..kcccwwwwccck..','...kcccccccck...','....kkkkkkkk....','....kck..kck....','....kkk..kkk....','................']}];
 const STAGE=['たまご','たまごに ひび','ひびが 大きく','かおが でた','あかちゃん','こども','もうすぐ おとな','おとな'];
 const GROW=['','たまごに ひびが はいった！','ひびが 大きく なった！','かおが でてきた！','うまれた！','大きく なった！','もうすぐ おとな。だれに なるかな？'];
-// さいしょの 1しゅう（PETS の かず）は じゅんばんに、かざりなしで うまれる。
+// さいしょの 1しゅう（PETS の かず）は、かざりなしで、きまった たねで まぜた じゅんに うまれる。
 // そのあとは「いきもの×かざり」の くみあわせ ぜんぶを、きまった たねで まぜた じゅんに 出す（おなじ くみあわせは 一巡するまで 出ない）
-let DECO=null;
-function deco(ci){const P=PETS.length;if(ci<P)return [ci,-1];
+let DECO=null,FIRST=null;
+function deco(ci){const P=PETS.length;
+  if(ci<P){if(!FIRST){const r=rng(555);FIRST=PETS.map((_,i)=>i);for(let i=P-1;i>0;i--){const j=Math.floor(r()*(i+1));[FIRST[i],FIRST[j]]=[FIRST[j],FIRST[i]]}}return [FIRST[ci],-1]}
   if(!DECO){const r=rng(777),left=[];for(let p=0;p<P;p++)for(let a=0;a<ACC.length;a++)left.push([p,a]);DECO=[];let prev=[-1,-1];
     while(left.length){let c=left.filter(x=>x[0]!==prev[0]&&x[1]!==prev[1]);if(!c.length)c=left.filter(x=>x[0]!==prev[0]);if(!c.length)c=left;
       const x=c[Math.floor(r()*c.length)];left.splice(left.indexOf(x),1);DECO.push(x);prev=x}}
@@ -712,7 +713,7 @@ function records(){
   ${days.map(([k,v])=>`<tr><td>${k}</td><td class="r">${v[2]||0}</td><td class="r">${v[0]}</td><td class="r">${v[1]}</td><td class="r">${v[0]?Math.round(v[1]/v[0]*100)+'%':'–'}</td></tr>`).join('')}</table>`:'<p>まだ記録がありません。</p>'}
   <h2>まとまりごとの進み具合</h2><table><tr><th>まとまり</th><th class="r">クリア</th><th class="r">正答率</th><th class="r">復習待ち</th><th class="r">ボス</th></tr>
   ${UNITS.map((u,k)=>{const s=unitStat(k);return `<tr><td>${GROUPS[u.g]}：${esc(u.t)}</td><td class="r">${s.c} / ${s.n}</td><td class="r">${s.rate==null?'–':s.rate+'%'}</td><td class="r ${s.m?'ngc':''}">${s.m||'–'}</td><td class="r">${beaten(k)?'★'.repeat(Math.min(3,beaten(k))):'–'}</td></tr>`}).join('')}</table>
-  <p class="note" style="margin-top:6px">1回（${N}問）おわるごとに、たまごのいきものが1段階そだち、${PET}回でおとなになって「いきものスタンプ」1こになります（いま ${Math.floor(allStamps()/PET)}こ）。いきものは${PETS.length}種類で、順番に生まれます。一巡したあとは、リボンやおうかんなどのかざり（${ACC.length}種類）がついたいきものが、種類もかざりもばらばらの順番で生まれます。同じ組み合わせは、全部（${PETS.length*ACC.length}通り）が出そろうまで出ません。ボスをたおすと、そのボスもスタンプになります（たおした回数で★が最大3つ）。コーナーのボスを全部たおすと、そのコーナーの「大ボス」があらわれます（6体。問題はコーナー全体から出て、体力は通常のボスの2倍）。ホーム画面の「ぜんぶ みる」で、すべてのスタンプと、まだたおしていないボスの影を見られます。クリア＝1回以上正解した問題。正答率は、各問題のいちばん新しい答えで計算しています。まちがえた問題は「復習待ち」に入り、2回つづけて正解すると外れます。</p>
+  <p class="note" style="margin-top:6px">1回（${N}問）おわるごとに、たまごのいきものが1段階そだち、${PET}回でおとなになって「いきものスタンプ」1こになります（いま ${Math.floor(allStamps()/PET)}こ）。いきものは${PETS.length}種類で、ばらばらの順番で生まれます（${PETS.length}種類が出そろうまで、同じものは出ません）。一巡したあとは、リボンやおうかんなどのかざり（${ACC.length}種類）がついたいきものが、種類もかざりもばらばらの順番で生まれます。同じ組み合わせは、全部（${PETS.length*ACC.length}通り）が出そろうまで出ません。ボスをたおすと、そのボスもスタンプになります（たおした回数で★が最大3つ）。コーナーのボスを全部たおすと、そのコーナーの「大ボス」があらわれます（6体。問題はコーナー全体から出て、体力は通常のボスの2倍）。ホーム画面の「ぜんぶ みる」で、すべてのスタンプと、まだたおしていないボスの影を見られます。クリア＝1回以上正解した問題。正答率は、各問題のいちばん新しい答えで計算しています。まちがえた問題は「復習待ち」に入り、2回つづけて正解すると外れます。</p>
   <h2>まちがえたことのある問題（${wrong.length}問）</h2>${wrong.length?`<table><tr><th>問題</th><th class="r">まちがい</th><th class="r">正解</th><th class="r">いま</th></tr>
   ${wrong.map(q=>{const x=rec0(q.key);return `<tr><td>${esc(plain(q))}</td><td class="r ngc">${x.w}</td><td class="r">${x.r}</td><td class="r">${x.m?'復習待ち':'○'}</td></tr>`}).join('')}</table>`:'<p>まだありません。</p>'}
   <h2>設定</h2>
