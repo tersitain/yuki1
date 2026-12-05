@@ -26,14 +26,14 @@ G4 = ('愛案以衣位茨印英栄媛塩岡億加果貨課芽賀改械害街各�
 assert len(G4) == 202 and len(set(G4)) == 202 and not set(G4) & set(G1 + G2 + G3), len(G4)
 
 # グループ: k=2年生の漢字(1字1語) / j=2年生の字の熟語 / c=3年生の漢字 / d=4年生の漢字
-OWN = {'k': G2, 'j': G2, 'c': G3, 'd': G4}                 # 1列目に書ける字
-OK = {'k': G1 + G2, 'j': G1 + G2, 'c': G1 + G2 + G3, 'd': G1 + G2 + G3 + G4}   # 語に使える字
+OWN = {'k': G2, 'j': G2, 'c': G3, 'd': G4, 'e': G3}   # e=3年生の字の熟語                 # 1列目に書ける字
+OK = {'k': G1 + G2, 'j': G1 + G2, 'c': G1 + G2 + G3, 'd': G1 + G2 + G3 + G4, 'e': G1 + G2 + G3}   # 語に使える字
 is_kanji = lambda c: '一' <= c <= '鿿'
 is_hira = lambda c: 'ぁ' <= c <= 'ゖ' or c == 'ー'
 errs = []
 units = []
-seen = {'k': [], 'j': [], 'c': [], 'd': []}
-words = {'k': [], 'j': [], 'c': [], 'd': []}
+seen = {'k': [], 'j': [], 'c': [], 'd': [], 'e': []}
+words = {'k': [], 'j': [], 'c': [], 'd': [], 'e': []}
 g = 'k'
 for ln in (SRC / 'kanji.txt').read_text(encoding='utf-8').splitlines():
     if not ln.strip():
@@ -50,9 +50,9 @@ for ln in (SRC / 'kanji.txt').read_text(encoding='utf-8').splitlines():
         errs.append(f'形式: {ln}'); continue
     pre, word, read, post = m.groups()
     if k not in OWN[g]: errs.append(f'{g}: この学年の字ではない: {k}')
-    if g != 'j' and k in seen[g]: errs.append(f'{g}: 重複: {k}')
+    if g not in 'je' and k in seen[g]: errs.append(f'{g}: 重複: {k}')
     seen[g].append(k)
-    if word in words[g] or (g == 'j' and word in words['k']):
+    if word in words[g] or (g == 'j' and word in words['k']) or (g == 'e' and word in words['c']):
         if g == 'd': print('  同じ語を2つの字で使用:', word)   # 岐阜・観察・健康 など、その語でしか出しにくい字
         else: errs.append(f'{g}: 語の重複: {word}')
     words[g].append(word)
@@ -77,10 +77,11 @@ for gg in ('k', 'c', 'd'):
 if errs:
     print('\n'.join(errs)); sys.exit(1)
 
-for gg in 'kjcd':
+for gg in 'kjcde':
     us = [u for u in units if u['g'] == gg]; n = sum(len(u['k']) for u in us)
     print(gg, '単元', len(us), '語', n, '問題', n * 2, '|', ' '.join(f"{u['t']}{len(u['k'])}" for u in us))
 print('じゅくごで出ていない2年生の字:', ''.join(c for c in G2 if c not in ''.join(words['j'])))
+print('じゅくご2で出ていない3年生の字:', ''.join(c for c in G3 if c not in ''.join(words['e'])))
 
 tpl = (SRC / 'template.html')
 if tpl.exists():

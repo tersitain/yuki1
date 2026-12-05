@@ -141,6 +141,10 @@ h2 .link{margin-left:auto}
 .opt:disabled{cursor:default;color:inherit}
 .opt:disabled:not(.ok):not(.ng){opacity:.5}
 @media(max-width:520px){h1{font-size:1.2rem}.opts{grid-template-columns:1fr}.opt{min-height:64px}.sent{font-size:1.6rem}.sent.num{font-size:2.6rem}}
+.opts.col,.opts.col.four{grid-template-columns:1fr}
+.opt.txt{font-size:1.08rem;min-height:58px;text-align:left;padding:10px 16px;line-height:1.5}
+.sent.vq{font-size:1.9rem;line-height:2}
+.sent.vq ruby{font-size:2.3rem}
 .opts.four{grid-template-columns:repeat(4,1fr)}
 @media(max-width:700px){.opts.four{grid-template-columns:repeat(2,1fr)}}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:400px;margin:10px auto 0}
@@ -205,11 +209,11 @@ const YOMI=[
  'はちいちが はち|はちに じゅうろく|はちさん にじゅうし|はちし さんじゅうに|はちご しじゅう|はちろく しじゅうはち|はちしち ごじゅうろく|はっぱ ろくじゅうし|はっく しちじゅうに',
  'くいちが く|くに じゅうはち|くさん にじゅうしち|くし さんじゅうろく|くご しじゅうご|くろく ごじゅうし|くしち ろくじゅうさん|くは しちじゅうに|くく はちじゅういち'
 ].map(s=>s.split('|'));
-const MON=['👾','🐲','👹','👻','🦖','🐙','🦂','🕷️','🦇','🐍','🦈','🐊','🦑','🧟','👺','🤖','🦍','🐗','🦅','🐯','🦁','🐉','☃️','🎃','🧛','🦏','🐺','🦕','🐻','🦉','🦀','🐝','🦎','🐘','🐳','🦄','🦔','🐢','🦜','🐬','🦋','🐸','🐰','🐼','🐨','🐵','🐔','🐧','🦆','🦢','🐴','🐮','🐷','🐭','🐹','🦊','🐱','🐶','🐠','🐡','🦐','🦞','🐌','🐞','🐜','🦗','🦚','🐫','🦌','🐿️','🐓','🐏','🐐','🐂','🐃','🐀','🐇','🐕','🐈','🐩','🐁','🐄','🐖','🐑','🐎','🐆','🐅','🐋','🐟','🦃','🕊️','🦙','🦘'];
+const MON=['👾','🐲','👹','👻','🦖','🐙','🦂','🕷️','🦇','🐍','🦈','🐊','🦑','🧟','👺','🤖','🦍','🐗','🦅','🐯','🦁','🐉','☃️','🎃','🧛','🦏','🐺','🦕','🐻','🦉','🦀','🐝','🦎','🐘','🐳','🦄','🦔','🐢','🦜','🐬','🦋','🐸','🐰','🐼','🐨','🐵','🐔','🐧','🦆','🦢','🐴','🐮','🐷','🐭','🐹','🦊','🐱','🐶','🐠','🐡','🦐','🦞','🐌','🐞','🐜','🦗','🦚','🐫','🦌','🐿️','🐓','🐏','🐐','🐂','🐃','🐀','🐇','🐕','🐈','🐩','🐁','🐄','🐖','🐑','🐎','🐆','🐅','🐋','🐟','🦃','🕊️','🦙','🦘','🐒','🐣','🐤','🐥','🐦','🐛','🐚','🦠','🦟','🦝','🦡','🦨','🦥','🦦','🦩','🦫'];
 // 形のにた字（「むずかしい」の かき問題で、まぎらわしい選択肢に使う）
 const LOOK=['話語読記計','線組細紙絵','近遠道通週','間聞門','海池汽活','体何作休','晴明曜時春昼星朝書','雲雪電雨','姉妹女市','茶花草','地場土池','国図回園','思心田','鳴知合台古同兄言高京','家室字','京交高夜方','前切分刀力','弓引強弱弟','鳥馬魚鳴黒点','父交','午牛年','万方','内肉円','米来番','東車','毛手','頭顔首道','光元兄先見','太大犬','少小','首自目白百','古右石','止正上','丸九','今会合食','夏冬麦','秋科','新親','売買読','買貝見','歩走止足','野里理黒','毎海母','用角月','西四','教数','算答','店広','寺時','多夕外名','岩山石'];
 // ボスの制限時間（秒）。たおすたびに短くなる
-const TIME={k:[15,12,10],j:[15,12,10],c:[15,12,10],d:[15,12,10],m:[10,8,6],M:[30,25,20],S:[25,20,15],U:[25,20,15]};
+const TIME={k:[15,12,10],j:[15,12,10],c:[15,12,10],d:[15,12,10],e:[15,12,10],V:[15,12,10],m:[10,8,6],M:[30,25,20],S:[25,20,15],U:[25,20,15]};
 const PRAISE=['せいかい！','やったね！','すごい！','そのちょうし！','ばっちり！'];
 
 const $=document.getElementById('app');
@@ -244,7 +248,7 @@ const ENT=[],UNITS=[];
 const GN={};
 function addKanji(u){const g=u.g||'k',ui=UNITS.length,n=GN[g]=(GN[g]||0)+1,pre=g==='k'?'':g;
   const es=u.k.map(x=>({u:ui,g,k:x[0],pre:x[1],stem:x[2],sr:x[3],oku:x[4],post:x[5]})),qs=[];
-  es.forEach(e=>{ENT.push(e);const id=pre+':'+(g==='j'?e.stem+e.oku:e.k);qs.push({key:'r'+id,type:'r',u:ui,e});qs.push({key:'w'+id,type:'w',u:ui,e})});
+  es.forEach(e=>{ENT.push(e);const id=pre+':'+(g==='j'||g==='e'?e.stem+e.oku:e.k);qs.push({key:'r'+id,type:'r',u:ui,e});qs.push({key:'w'+id,type:'w',u:ui,e})});
   UNITS.push({id:g+(n-1),g,t:u.t,e:u.e,qs})}
 KANJI.filter(u=>(u.g||'k')==='k').forEach(addKanji);
 for(let a=1;a<=9;a++){const ui=UNITS.length,qs=[];
@@ -305,8 +309,28 @@ function solveU(q){const big=UB[q.A]>UB[q.C],f=num(big?UB[q.A]/UB[q.C]:UB[q.C]/U
     :{rel,hint:`${rel} だよ。${q.v} は、${f} が なんこ ぶんかな？`,lines:[`① ${rel}`,`② ${q.v} は、${f} が ${q.x}こ ぶん。だから ${q.x} ${q.C}`]}}
 const howU=q=>`<div class="how">${solveU(q).lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`;
 KANJI.filter(u=>u.g&&!'kjc'.includes(u.g)).forEach(addKanji);   // あとから 足した グループは うしろに（ならびを かえない）
-const GROUPS={k:'かんじ 1',j:'じゅくご',c:'かんじ 2',d:'かんじ 3',m:'九九',M:'19×19',S:'□の けいさん',U:'たんい'};
-const isK=g=>g==='k'||g==='j'||g==='c'||g==='d';
+/* ことば：はんたいの ことば・ことわざ・かんようく・よじじゅくご（いつも えらぶ もんだい） */
+const VDEF=[
+ {id:'v0',t:'はんたいの ことば 1',e:'↔️',k:'opp',d:'おおきい|ちいさい,たかい|ひくい,ながい|みじかい,おもい|かるい,あつい|さむい,あかるい|くらい,ふとい|ほそい,つよい|よわい,おおい|すくない,あたらしい|ふるい,はやい|おそい,ひろい|せまい,ふかい|あさい,かたい|やわらかい,とおい|ちかい,うれしい|かなしい'},
+ {id:'v1',t:'はんたいの ことば 2',e:'🔁',k:'opp',d:'かつ|まける,はじまる|おわる,あける|しめる,のぼる|おりる,いく|かえる,おす|ひく,ふえる|へる,わらう|なく,おきる|ねる,かす|かりる,うる|かう,いりぐち|でぐち,みぎ|ひだり,まえ|うしろ,きた|みなみ,せいこう|しっぱい,あんぜん|きけん,さんせい|はんたい,しゅっぱつ|とうちゃく'},
+ {id:'v2',t:'ことわざ 1',e:'🐱',k:'blank',d:'ねこに ＿|こばん|ねうちの わからない ひとには、どんな よい ものも むだだ;さるも ＿から おちる|き|じょうずな ひとでも、しっぱいする ことが ある;いぬも あるけば ＿に あたる|ぼう|なにかを すると、おもわぬ ことに であう;はなより ＿|だんご|みて うつくしい ものより、やくに たつ ものの ほうが よい;ちりも つもれば ＿と なる|やま|小さな ことでも、つみかさねると 大きく なる;いしの うえにも ＿|さんねん|がまんして つづければ、いつか うまく いく;いそがば ＿|まわれ|いそぐ ときほど、あんぜんな みちを えらぶ ほうが よい;＿は いちにちに して ならず|ローマ|大きな ことは、ながい じかんを かけて できあがる;わらう かどには ＿ きたる|ふく|いつも わらって いる いえには、しあわせが くる;ななころび ＿|やおき|なんど しっぱいしても、あきらめずに たちあがる;＿は ねて まて|かほう|よい しらせは、あせらずに まつのが よい;まけるが ＿|かち|むりに あらそわず、ゆずった ほうが とくを する;おにに ＿|かなぼう|つよい ものが、さらに つよく なる;＿の かおも さんど|ほとけ|やさしい ひとでも、なんども ひどい ことを されると おこる;あたま かくして ＿ かくさず|しり|いちぶだけ かくして、ぜんぶ かくした つもりで いる;せんりの みちも ＿から|いっぽ|大きな ことも、小さな いっぽから はじまる'},
+ {id:'v3',t:'ことわざ 2',e:'🐷',k:'mean',d:'ぶたに しんじゅ|ねうちの わからない ひとに、よい ものを あげても むだだ;かっぱの かわながれ|じょうずな ひとでも、しっぱいする ことが ある;たなから ぼたもち|なにも しないのに、おもいがけない しあわせが くる;どんぐりの せいくらべ|どれも おなじくらいで、あまり ちがいが ない;なきつらに はち|わるい ことの うえに、さらに わるい ことが かさなる;のれんに うでおし|てごたえが なく、ききめが ない;ひゃくぶんは いっけんに しかず|なんども きくより、いちど じぶんの めで みる ほうが よく わかる;みから でた さび|じぶんの した わるい ことで、じぶんが くるしむ;やけいしに みず|すこしの たすけでは、やくに たたない;らく あれば く あり|たのしい ことの あとには、くるしい ことが ある;うそから でた まこと|うその つもりで いった ことが、ほんとうに なる;えんの したの ちからもち|ひとの めに つかない ところで、ひとの ために がんばる;かべに みみ あり しょうじに め あり|ひみつは、どこで だれが きいて いるか わからない;きいて ごくらく みて じごく|はなしで きくのと、じっさいに みるのとでは 大ちがいだ;ぜんは いそげ|よいと おもった ことは、すぐに した ほうが よい;あめ ふって じ かたまる|もめごとの あとは、かえって まえより よく なる'},
+ {id:'v4',t:'からだの かんようく',e:'👃',k:'body',d:'＿が たかい|はな|じまんに おもう|め;＿が ひろい|かお|しりあいが おおい|;＿が かたい|くち|ひみつを まもる|あたま;＿が いたい|みみ|じぶんの わるい ところを いわれて、きくのが つらい|あたま,むね,はら;＿を かす|て|てつだう|みみ,かた,かお;＿が ぼうに なる|あし|あるきつかれる|;＿を まるく する|め|おどろく|;＿を ながく する|くび|たのしみに まつ|;＿が たつ|はら|おこる|うで,かお,は;＿を はる|むね|じしんを もつ|;＿を もつ|かた|みかたを する|;＿を かかえる|あたま|とても こまる|はら;＿が たたない|は|つよくて とても かなわない|かお,うで,はら;＿が おれる|ほね|とても くろうする|こし;＿を まく|した|とても かんしんする|;＿を ぬかす|こし|びっくりして たてなく なる|;＿が なる|うで|じぶんの ちからを みせたくて うずうずする|はら;＿を まげる|へそ|きげんを わるく する|くち,こし'},
+ {id:'v5',t:'よじじゅくご',e:'🀄',k:'yoji',d:'一石二鳥|いっせきにちょう|ひとつの ことを して、ふたつの とくを する;十人十色|じゅうにんといろ|かんがえや このみは、ひとに よって それぞれ ちがう;一日千秋|いちじつせんしゅう|とても まちどおしい;自画自賛|じがじさん|じぶんで じぶんを ほめる;一生懸命|いっしょうけんめい|ちからの かぎり がんばる;弱肉強食|じゃくにくきょうしょく|つよい ものが、よわい ものを まかして さかえる;七転八起|しちてんはっき|なんど しっぱいしても、あきらめずに たちあがる;以心伝心|いしんでんしん|ことばに しなくても、きもちが つたわる;一期一会|いちごいちえ|いっしょうに いちどだけの であいを たいせつに する;十中八九|じっちゅうはっく|ほとんど。だいたい そう なる;異口同音|いくどうおん|みんなが おなじ ことを いう;晴耕雨読|せいこううどく|はれた ひは はたらき、あめの ひは ほんを よむ、のんびりした くらし;起死回生|きしかいせい|だめに なりそうな ところから、たてなおす;電光石火|でんこうせっか|うごきが とても すばやい;大器晩成|たいきばんせい|すぐれた ひとは、じかんを かけて りっぱに なる;一進一退|いっしんいったい|すすんだり もどったり する'}];
+VDEF.forEach(d=>{const ui=UNITS.length,rows=d.d.split(d.k==='opp'?',':';').map(r=>r.split('|')),qs=rows.map(r=>{const q={type:'v',u:ui,k:d.k};
+    if(d.k==='opp')Object.assign(q,{Q:'「'+r[0]+'」',lb:'はんたいの いみの ことばは どれかな？',a:r[1],not:[r[0]],x:'「'+r[0]+'」と「'+r[1]+'」は はんたいの いみ'});
+    else if(d.k==='blank')Object.assign(q,{Q:r[0],lb:'いろの ついた ところに はいる ことばは どれかな？',a:r[1],not:[],x:'いみ：'+r[2]});
+    else if(d.k==='mean')Object.assign(q,{Q:'「'+r[0]+'」',lb:'この ことわざの いみは どれかな？',a:r[1],not:[],x:''});
+    else if(d.k==='body')Object.assign(q,{Q:r[0],sub:'いみ：'+r[2],lb:'いろの ついた ところに はいる からだの ことばは どれかな？',a:r[1],not:r[3]?r[3].split(','):[],x:''});
+    else Object.assign(q,{Q:r[0],rb:r[1],lb:'この ことばの いみは どれかな？',a:r[2],not:[],x:''});
+    q.key='v:'+d.id+':'+r[0];return q});
+  qs.forEach(q=>{q.pool=[...new Set(qs.map(o=>o.a))].filter(v=>v!==q.a&&!q.not.includes(v))});
+  UNITS.push({id:d.id,g:'V',t:d.t,e:d.e,qs})});
+function bodyV(q,done){const fill=t=>esc(t).replace('＿',`<mark class="${done?'done':''}">${done?esc(q.a):'？'}</mark>`);
+  const main=q.k==='yoji'?`<ruby class="kj">${esc(q.Q)}<rt>${esc(q.rb)}</rt></ruby>`:fill(q.Q);
+  return `<p class="sent vq">${main}</p>`+(q.sub?`<p class="yomi">${esc(q.sub)}</p>`:'')+(done&&(q.x||q.k==='mean'||q.k==='yoji')?`<div class="how"><p>${esc(q.x||'いみ：'+q.a)}</p></div>`:'')}
+const GROUPS={k:'かんじ 1',j:'じゅくご',c:'かんじ 2',d:'かんじ 3',e:'じゅくご 2',V:'ことば',m:'九九',M:'19×19',S:'□の けいさん',U:'たんい'};
+const isK=g=>g==='k'||g==='j'||g==='c'||g==='d'||g==='e';
 const B=v=>v==null?'□':v;
 const expr=(t,c,x)=>t.map(v=>v==null?(x==null?'□':x):v).join(' ')+' ＝ '+c;
 // 1つの しき（P op Q ＝ c、どちらかが □）→ [こたえ, せつめい, ヒント]
@@ -343,12 +367,13 @@ function howM(q,hint){const a=q.a,b=q.b,p=a-10,r=b-10,P=l=>`<p>${l}</p>`;
 function looks(k){const s=new Set();LOOK.forEach(g=>{if(g.includes(k))[...g].forEach(c=>{if(c!==k)s.add(c)})});return [...s]}
 const every=g=>UNITS.reduce((a,u)=>(!g||u.g===g)?a.concat(u.qs):a,[]);
 const same=q=>q.e?q.e.k:q.key;   // 同じ字のよみ・かきは1回の中で重ねない
-const ans=q=>q.type==='r'?q.e.sr+q.e.oku:q.type==='w'?q.e.stem:q.type==='s'||q.type==='u'?String(q.x):String(q.a*q.b);
+const ans=q=>q.type==='v'?q.a:q.type==='r'?q.e.sr+q.e.oku:q.type==='w'?q.e.stem:q.type==='s'||q.type==='u'?String(q.x):String(q.a*q.b);
 const isNum=q=>q.type==='m'||q.type==='s'||q.type==='u';
 // 送りがなの形：ようす（〜い）、うごき（〜う段）、そのほか（名前のことば）
 const kind=o=>/い$/.test(o)?'a':/[うくすつぬむるぐぶ]$/.test(o)?'v':'n';
 function opts(q){
   const n=lv()===2?4:3;
+  if(q.type==='v'){const p=shuf(q.pool);if(q.k==='opp')p.sort((x,y)=>(kind(y)===kind(q.a))-(kind(x)===kind(q.a)));return shuf([q.a].concat(p.slice(0,n-1)))}
   if(q.type==='u'){const c=+q.x,s=new Set();shuf(UB[q.A]%60===0||UB[q.C]%60===0&&/[秒分時日]/.test(q.A)?[c*60,c/60,c*10,c/10,c*100,c/100]:[c*10,c/10,c*100,c/100,c*1000,c/1000]).forEach(v=>{v=num(v);if(s.size<n-1&&+v>0&&v!==q.x&&v.length<=8&&!/\.\d{3}/.test(v))s.add(v)});
     return [q.x].concat([...s]).sort((x,y)=>x-y)}
   if(q.type==='s'){const c=q.x,s=new Set();shuf([c-1,c+1,c-2,c+2,c+10,c-10,c+5]).forEach(v=>{if(s.size<n-1&&v>=0&&v!==c)s.add(v)});
@@ -368,9 +393,10 @@ function opts(q){
     return s};
   cand.map(o=>[score(o),o]).sort((x,y)=>y[0]-x[0]).some(([,o])=>{const v=r?full(o):o.stem;if(!out.includes(v))out.push(v);return out.length>=n});
   return shuf(out)}
-function label(q){if(q.type==='u')return lv()===2?'□に はいる かずを いれよう':'□に はいる かずは どれかな？';return q.type==='r'?'いろの ついた かんじは、なんと よむかな？':q.type==='w'?'いろの ついた ところを、かんじで かくと どれかな？':q.type==='s'?(lv()===2?'□に はいる かずを いれよう':'□に はいる かずは どれかな？'):lv()===2?'こたえを すうじで いれよう':'こたえは どれかな？'}
+function label(q){if(q.type==='v')return q.lb;if(q.type==='u')return lv()===2?'□に はいる かずを いれよう':'□に はいる かずは どれかな？';return q.type==='r'?'いろの ついた かんじは、なんと よむかな？':q.type==='w'?'いろの ついた ところを、かんじで かくと どれかな？':q.type==='s'?(lv()===2?'□に はいる かずを いれよう':'□に はいる かずは どれかな？'):lv()===2?'こたえを すうじで いれよう':'こたえは どれかな？'}
 function body(q,done){
   if(q.type==='m')return `<p class="sent num">${q.a} × ${q.b} ＝ <mark class="${done?'done':''}">${done?q.a*q.b:'？'}</mark></p>`+(done&&q.a>10?`<div class="how">${howM(q)}</div>`:`<p class="yomi">${done?esc(YOMI[q.a-1][q.b-1]):''}</p>`);
+  if(q.type==='v')return bodyV(q,done);
   if(q.type==='u')return `<p class="sent num eq">${esc(q.L)} ＝ <mark class="${done?'done':''}">${done?q.x:'□'}</mark> ${esc(q.C)}</p>`+(done?howU(q):'<p class="yomi"></p>');
   if(q.type==='s')return `<p class="sent num eq">${q.t.map(v=>v==null?`<mark class="${done?'done':''}">${done?q.x:'□'}</mark>`:v).join(' ')} ＝ ${q.c}</p>`+(done?howS(q):'<p class="yomi"></p>');
   const e=q.e;let mid;
@@ -379,10 +405,10 @@ function body(q,done){
   else mid=`<mark>${esc(e.sr)}</mark>${esc(e.oku)}`;
   return `<p class="sent">${esc(e.pre)}${mid}${esc(e.post)}</p>`}
 const SAY={'＋':'たす','−':'ひく','×':'かける'};
-function voice(q,done){if(q.type==='u')return '';if(q.type==='s')return q.t.map(v=>v==null?(done?q.x:'しかく'):SAY[v]||v).join(' ')+' は '+q.c;
+function voice(q,done){if(q.type==='u'||q.type==='v')return '';if(q.type==='s')return q.t.map(v=>v==null?(done?q.x:'しかく'):SAY[v]||v).join(' ')+' は '+q.c;
   if(q.type==='m')return !done?q.a+' かける '+q.b+' は？':q.a<10?YOMI[q.a-1][q.b-1]:q.a+' かける '+q.b+' は '+q.a*q.b;
   if(q.type==='r'&&!done)return '';const e=q.e;return e.pre+e.sr+e.oku+e.post}
-function plain(q){if(q.type==='u')return q.L+' ＝ '+q.x+' '+q.C;if(q.type==='s')return expr(q.t,q.c)+'　□＝'+q.x;if(q.type==='m')return q.a+' × '+q.b+' ＝ '+q.a*q.b;const e=q.e;
+function plain(q){if(q.type==='v')return (q.rb?q.Q+'（'+q.rb+'）':q.Q.replace('＿','【'+q.a+'】'))+(q.Q.includes('＿')?'':'　→ '+q.a);if(q.type==='u')return q.L+' ＝ '+q.x+' '+q.C;if(q.type==='s')return expr(q.t,q.c)+'　□＝'+q.x;if(q.type==='m')return q.a+' × '+q.b+' ＝ '+q.a*q.b;const e=q.e;
   return e.pre+'【'+e.stem+e.oku+'】'+e.post+'　'+(q.type==='r'?'よみ：'+e.sr+e.oku:'かき：'+e.stem)}
 
 /* ---- よみあげ ---- */
@@ -519,7 +545,7 @@ function review(){const p=pending().sort((a,b)=>rec0(b.key).w-rec0(a.key).w||(re
   if(p.length)run(shuf(uniq(p,N)),'ふくしゅう',null,null,true)}
 
 /* ---- ホーム ---- */
-const SECS=[{g:'k',ic:'✏️',c:'pri'},{g:'j',ic:'📝',c:'pri'},{g:'c',ic:'🎒',c:'pri'},{g:'d',ic:'🖋️',c:'pri'},{g:'m',ic:'✖️',c:'kk',mix:1},{g:'M',ic:'🔢',c:'kk',guide:1},{g:'S',ic:'🟦',c:'kk',guide:1},{g:'U',ic:'📏',c:'kk',guide:1}];
+const SECS=[{g:'k',ic:'✏️',c:'pri'},{g:'j',ic:'📝',c:'pri'},{g:'c',ic:'🎒',c:'pri'},{g:'e',ic:'📒',c:'pri'},{g:'d',ic:'🖋️',c:'pri'},{g:'V',ic:'💬',c:'pri'},{g:'m',ic:'✖️',c:'kk',mix:1},{g:'M',ic:'🔢',c:'kk',guide:1},{g:'S',ic:'🟦',c:'kk',guide:1},{g:'U',ic:'📏',c:'kk',guide:1}];
 const folded=g=>!!(st.set.fold&&st.set.fold[g]);
 function section(d){const t=totals(d.g),f=folded(d.g),nm=GROUPS[d.g];
   return `<h2 class="sh" data-f="${d.g}"><span class="chev">${f?'▶':'▼'}</span><span>${d.ic} ${nm}</span><small>${t.c} / ${t.n} もん クリア${t.c===t.n?' ⭐':''}${t.m?'　ふくしゅう '+t.m:''}</small>${d.guide?`<button class="link" data-h="${d.g}">📖 やりかた</button>`:''}</h2>`
@@ -528,7 +554,7 @@ function section(d){const t=totals(d.g),f=folded(d.g),nm=GROUPS[d.g];
 function bossTile(k,size){const b=beaten(k);return `<span class="tile bt ${b?'':'no'}" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.56)}px"><b>${MON[k%MON.length]}</b>${b?`<i>${'★'.repeat(Math.min(3,b))}</i>`:''}</span>`}
 const bossName=u=>(isK(u.g)&&u.g!=='k'?GROUPS[u.g]+' ':'')+u.t;
 // 大ボス：コーナーの ボスを ぜんぶ たおすと あらわれる。もんだいは コーナー ぜんぶから 出る
-const BIG={k:'👿',j:'🧙',c:'🧞',d:'🧚',m:'👽',M:'💀',S:'🌋',U:'🗿'};
+const BIG={k:'👿',j:'🧙',c:'🧞',d:'🧚',e:'🦹',V:'🧝',m:'👽',M:'💀',S:'🌋',U:'🗿'};
 const bigBeat=g=>st.boss['B'+g]||0;
 const bigLeft=g=>UNITS.filter((u,k)=>u.g===g&&!beaten(k)).length;
 function bigTile(g,size){const b=bigBeat(g);return `<span class="tile bt big ${b?'':'no'}" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.56)}px"><b>${BIG[g]}</b>${b?`<i>${'★'.repeat(Math.min(3,b))}</i>`:''}</span>`}
@@ -601,7 +627,7 @@ function ask(q,done){
   const end=(ok,out)=>{document.getElementById('qs').innerHTML=body(q,true);spk(q,true);const hn=document.getElementById('hn');if(hn)hn.innerHTML='';
     const m=document.getElementById('ms');m.className='msg '+(ok?'ok':'ng');
     m.textContent=ok?'⭕ '+PRAISE[Math.floor(Math.random()*PRAISE.length)]:(out?'⏰ じかんぎれ！ ':'❌ ')+'こたえは「'+a+'」だよ';done(ok,!!out)};
-  if(isNum(q)&&lv()===2){let v='';el.className='pad';
+  ask.cur=q;if(isNum(q)&&lv()===2){let v='';el.className='pad';
     el.innerHTML=[7,8,9,4,5,6,1,2,3].map(n=>`<button class="key" data-n="${n}">${n}</button>`).join('')+(q.type==='u'?'<button class="key" data-n=".">.</button><button class="key" data-n="0">0</button><button class="key sub" data-n="x">けす</button><button class="key go wide" data-n="ok">こたえる</button>':'<button class="key sub" data-n="x">けす</button><button class="key" data-n="0">0</button><button class="key go" data-n="ok">こたえる</button>');
     const ks=[...el.querySelectorAll('.key')],mk=()=>{const m=document.querySelector('#qs mark');if(m)m.textContent=v||(q.type==='m'?'？':'□')};const max=q.type==='u'?8:3;
     const finish=out=>{if(fin)return;fin=true;ks.forEach(k=>k.disabled=true);end(!out&&v!==''&&(q.type==='u'?Number(v)===Number(a):v===a),out)};
@@ -609,8 +635,8 @@ function ask(q,done){
       if(n==='ok'){if(v)finish(false);return}
       sfx('tap');if(n==='x')v=v.slice(0,-1);else if(n==='.'){if(!v.includes('.')&&v.length<max-1)v=(v||'0')+'.'}else if(v.length<max)v=(v==='0'?'':v)+n;mk()});
     return {timeout:()=>finish(true)}}
-  const os=opts(q),cls=q.type==='w'?'kj':isNum(q)?'n':os.some(o=>o.length>5)?'long':'';
-  el.className='opts'+(os.length===4?' four':'');
+  const os=opts(q),wide=q.type==='v'&&os.some(o=>o.length>9),cls=q.type==='w'?'kj':isNum(q)?'n':wide?'txt':os.some(o=>o.length>5)?'long':'';ask.cur=q;
+  el.className='opts'+(wide?' col':os.length===4?' four':'');
   el.innerHTML=os.map((o,i)=>`<button class="opt ${cls}" data-i="${i}">${esc(o)}</button>`).join('');
   const bs=[...el.querySelectorAll('.opt')];
   const finish=i=>{if(fin)return;fin=true;const ok=i>=0&&os[i]===a;
@@ -726,7 +752,7 @@ function records(){
   <div class="bar"><button class="btn sm" id="ex">記録を書き出す</button><button class="btn sm" id="im">貼りつけた記録を読みこむ</button><button class="btn sm" id="rs">記録をすべて消す</button><button class="btn sm rev" id="rs2" hidden>本当に消す（元に戻せません）</button></div>
   <textarea id="tx" placeholder="ここに記録の文字列が出ます／貼りつけます"></textarea><p class="okline" id="bm"></p>
   <h2>このクイズについて</h2>
-  <p>「かんじ 1」は160字を、1字につき「よみ」「かき」の2問ずつ（320問）。「じゅくご」は、かんじ 1 と同じ字を使った音読み中心の熟語150語（300問）。「かんじ 2」は、その次の段階の200字（400問）、「かんじ 3」は、さらに次の202字（404問。都道府県名に使う字をふくむ）です。どれも意味の近いものでまとまりに分けてあります。例文の、問われている語以外はひらがなで書いてあります。ホーム画面の各コーナーは、見出しを押すとたためます。九九は1〜9の段（81問）で、答えたあとに唱え方を表示します。唱え方は教科書によって一部ちがうことがあります。19×19は11〜19の段（各段 ×2〜×19、162問）で、「💡 ヒント」で分け方の図を、答えたあとに「10と残りに分ける」計算の手順を表示します。□の計算は、たし算・ひき算の式で □に入る数をもとめる問題（${UNITS.filter(u=>u.g==='S').length}種類・${every('S').length}問）で、3けたの数や、数が4つある式まであります。「たんい」は、長さ・かさ・重さ・時間・面積・体積の単位の換算（${UNITS.filter(u=>u.g==='U').length}種類・${every('U').length}問）で、2つの単位がまざった問題（2 km 300 m など）や小数の問題もあります。ヒントと、式を逆にたどる解き方の説明がつきます。</p></div>`;
+  <p>「かんじ 1」は160字を、1字につき「よみ」「かき」の2問ずつ（320問）。「じゅくご」は、かんじ 1 と同じ字を使った音読み中心の熟語150語（300問）。「かんじ 2」は、その次の段階の200字（400問）、「かんじ 3」は、さらに次の202字（404問。都道府県名に使う字をふくむ）です。「じゅくご 2」は、かんじ 2 の字を使った熟語175語（350問）。「ことば」は、反対の意味のことば、ことわざ、体の慣用句、四字熟語（${UNITS.filter(u=>u.g==='V').length}種類・${every('V').length}問）で、数字入力ではなく、いつも選択式です。どれも意味の近いものでまとまりに分けてあります。例文の、問われている語以外はひらがなで書いてあります。ホーム画面の各コーナーは、見出しを押すとたためます。九九は1〜9の段（81問）で、答えたあとに唱え方を表示します。唱え方は教科書によって一部ちがうことがあります。19×19は11〜19の段（各段 ×2〜×19、162問）で、「💡 ヒント」で分け方の図を、答えたあとに「10と残りに分ける」計算の手順を表示します。□の計算は、たし算・ひき算の式で □に入る数をもとめる問題（${UNITS.filter(u=>u.g==='S').length}種類・${every('S').length}問）で、3けたの数や、数が4つある式まであります。「たんい」は、長さ・かさ・重さ・時間・面積・体積の単位の換算（${UNITS.filter(u=>u.g==='U').length}種類・${every('U').length}問）で、2つの単位がまざった問題（2 km 300 m など）や小数の問題もあります。ヒントと、式を逆にたどる解き方の説明がつきます。</p></div>`;
   $.innerHTML=h;
   document.getElementById('bk').onclick=home;
   document.getElementById('lv').onclick=()=>{st.set.lv=lv()===2?1:2;save();records()};
