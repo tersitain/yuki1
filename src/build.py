@@ -20,15 +20,20 @@ G3 = ('悪安暗医委意育員院飲運泳駅央横屋温化荷界開階寒感�
       '由油有遊予羊洋葉陽様落流旅両緑礼列練路和')
 assert len(G3) == 200 and len(set(G3)) == 200 and not set(G3) & set(G1 + G2), len(G3)
 
-# グループ: k=2年生の漢字(1字1語) / j=2年生の字の熟語 / c=3年生の漢字
-OWN = {'k': G2, 'j': G2, 'c': G3}                 # 1列目に書ける字
-OK = {'k': G1 + G2, 'j': G1 + G2, 'c': G1 + G2 + G3}   # 語に使える字
+G4 = ('愛案以衣位茨印英栄媛塩岡億加果貨課芽賀改械害街各覚潟完官管関観願岐希季旗器機議求泣給挙漁共協鏡競極熊訓軍郡群径景芸欠結建健験固功好香候康佐差菜最埼材崎昨札刷察参産散残'
+      '氏司試児治滋辞鹿失借種周祝順初松笑唱焼照城縄臣信井成省清静席積折節説浅戦選然争倉巣束側続卒孫帯隊達単置仲沖兆低底的典伝徒努灯働特徳栃奈梨熱念敗梅博阪飯飛必票標不夫付府阜富'
+      '副兵別辺変便包法望牧末満未民無約勇要養浴利陸良料量輪類令冷例連老労録')
+assert len(G4) == 202 and len(set(G4)) == 202 and not set(G4) & set(G1 + G2 + G3), len(G4)
+
+# グループ: k=2年生の漢字(1字1語) / j=2年生の字の熟語 / c=3年生の漢字 / d=4年生の漢字
+OWN = {'k': G2, 'j': G2, 'c': G3, 'd': G4}                 # 1列目に書ける字
+OK = {'k': G1 + G2, 'j': G1 + G2, 'c': G1 + G2 + G3, 'd': G1 + G2 + G3 + G4}   # 語に使える字
 is_kanji = lambda c: '一' <= c <= '鿿'
 is_hira = lambda c: 'ぁ' <= c <= 'ゖ' or c == 'ー'
 errs = []
 units = []
-seen = {'k': [], 'j': [], 'c': []}
-words = {'k': [], 'j': [], 'c': []}
+seen = {'k': [], 'j': [], 'c': [], 'd': []}
+words = {'k': [], 'j': [], 'c': [], 'd': []}
 g = 'k'
 for ln in (SRC / 'kanji.txt').read_text(encoding='utf-8').splitlines():
     if not ln.strip():
@@ -47,7 +52,9 @@ for ln in (SRC / 'kanji.txt').read_text(encoding='utf-8').splitlines():
     if k not in OWN[g]: errs.append(f'{g}: この学年の字ではない: {k}')
     if g != 'j' and k in seen[g]: errs.append(f'{g}: 重複: {k}')
     seen[g].append(k)
-    if word in words[g] or (g == 'j' and word in words['k']): errs.append(f'{g}: 語の重複: {word}')
+    if word in words[g] or (g == 'j' and word in words['k']):
+        if g == 'd': print('  同じ語を2つの字で使用:', word)   # 岐阜・観察・健康 など、その語でしか出しにくい字
+        else: errs.append(f'{g}: 語の重複: {word}')
     words[g].append(word)
     if k not in word: errs.append(f'語に字がない: {k} {word}')
     for c in word:
@@ -64,13 +71,13 @@ for ln in (SRC / 'kanji.txt').read_text(encoding='utf-8').splitlines():
     if not sread: errs.append(f'よみの切り分け: {word} {read}')
     units[-1]['k'].append([k, pre, stem, sread, oku, post])
 
-for gg in ('k', 'c'):
+for gg in ('k', 'c', 'd'):
     missing = set(OWN[gg]) - set(seen[gg])
     if missing: errs.append(f'{gg}: 不足: ' + ''.join(sorted(missing)))
 if errs:
     print('\n'.join(errs)); sys.exit(1)
 
-for gg in 'kjc':
+for gg in 'kjcd':
     us = [u for u in units if u['g'] == gg]; n = sum(len(u['k']) for u in us)
     print(gg, '単元', len(us), '語', n, '問題', n * 2, '|', ' '.join(f"{u['t']}{len(u['k'])}" for u in us))
 print('じゅくごで出ていない2年生の字:', ''.join(c for c in G2 if c not in ''.join(words['j'])))

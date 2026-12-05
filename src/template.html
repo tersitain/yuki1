@@ -205,11 +205,11 @@ const YOMI=[
  'はちいちが はち|はちに じゅうろく|はちさん にじゅうし|はちし さんじゅうに|はちご しじゅう|はちろく しじゅうはち|はちしち ごじゅうろく|はっぱ ろくじゅうし|はっく しちじゅうに',
  'くいちが く|くに じゅうはち|くさん にじゅうしち|くし さんじゅうろく|くご しじゅうご|くろく ごじゅうし|くしち ろくじゅうさん|くは しちじゅうに|くく はちじゅういち'
 ].map(s=>s.split('|'));
-const MON=['👾','🐲','👹','👻','🦖','🐙','🦂','🕷️','🦇','🐍','🦈','🐊','🦑','🧟','👺','🤖','🦍','🐗','🦅','🐯','🦁','🐉','☃️','🎃','🧛','🦏','🐺','🦕','🐻','🦉','🦀','🐝','🦎','🐘','🐳','🦄','🦔','🐢','🦜','🐬','🦋','🐸','🐰','🐼','🐨','🐵','🐔','🐧','🦆','🦢','🐴','🐮','🐷','🐭','🐹','🦊','🐱','🐶','🐠','🐡','🦐','🦞','🐌','🐞','🐜','🦗','🦚','🐫','🦌','🐿️','🐓','🐏','🐐','🐂','🐃','🐀','🐇','🐕','🐈'];
+const MON=['👾','🐲','👹','👻','🦖','🐙','🦂','🕷️','🦇','🐍','🦈','🐊','🦑','🧟','👺','🤖','🦍','🐗','🦅','🐯','🦁','🐉','☃️','🎃','🧛','🦏','🐺','🦕','🐻','🦉','🦀','🐝','🦎','🐘','🐳','🦄','🦔','🐢','🦜','🐬','🦋','🐸','🐰','🐼','🐨','🐵','🐔','🐧','🦆','🦢','🐴','🐮','🐷','🐭','🐹','🦊','🐱','🐶','🐠','🐡','🦐','🦞','🐌','🐞','🐜','🦗','🦚','🐫','🦌','🐿️','🐓','🐏','🐐','🐂','🐃','🐀','🐇','🐕','🐈','🐩','🐁','🐄','🐖','🐑','🐎','🐆','🐅','🐋','🐟','🦃','🕊️','🦙','🦘'];
 // 形のにた字（「むずかしい」の かき問題で、まぎらわしい選択肢に使う）
 const LOOK=['話語読記計','線組細紙絵','近遠道通週','間聞門','海池汽活','体何作休','晴明曜時春昼星朝書','雲雪電雨','姉妹女市','茶花草','地場土池','国図回園','思心田','鳴知合台古同兄言高京','家室字','京交高夜方','前切分刀力','弓引強弱弟','鳥馬魚鳴黒点','父交','午牛年','万方','内肉円','米来番','東車','毛手','頭顔首道','光元兄先見','太大犬','少小','首自目白百','古右石','止正上','丸九','今会合食','夏冬麦','秋科','新親','売買読','買貝見','歩走止足','野里理黒','毎海母','用角月','西四','教数','算答','店広','寺時','多夕外名','岩山石'];
 // ボスの制限時間（秒）。たおすたびに短くなる
-const TIME={k:[15,12,10],j:[15,12,10],c:[15,12,10],m:[10,8,6],M:[30,25,20],S:[25,20,15],U:[25,20,15]};
+const TIME={k:[15,12,10],j:[15,12,10],c:[15,12,10],d:[15,12,10],m:[10,8,6],M:[30,25,20],S:[25,20,15],U:[25,20,15]};
 const PRAISE=['せいかい！','やったね！','すごい！','そのちょうし！','ばっちり！'];
 
 const $=document.getElementById('app');
@@ -278,7 +278,7 @@ SDEF.forEach(d=>{const r=rng(d.seed),ui=UNITS.length,qs=[],seen=new Set();
   for(let n=0;qs.length<d.n&&n<4000;n++){const [t,x]=d.mk(r),st2=steps(t,x),c=st2[st2.length-1],key='s:'+t.map(v=>v==null?'□':v).join('')+'＝'+c;
     if(x<1||x>999||st2.some(v=>v<0)||c>d.max||c<1||seen.has(key))continue;seen.add(key);qs.push({key,type:'s',u:ui,t,x,c})}
   UNITS.push({id:d.id,g:'S',t:d.t,e:d.e,qs})});
-KANJI.filter(u=>(u.g||'k')!=='k').forEach(addKanji);
+KANJI.filter(u=>u.g==='j'||u.g==='c').forEach(addKanji);
 /* たんい：単位の かんさん。UB は いちばん 小さい 単位で あらわした 大きさ */
 const UB={mm:1,cm:10,m:1000,km:1e6,mL:1,dL:100,L:1000,kL:1e6,mg:1,g:1000,kg:1e6,t:1e9,'秒':1,'分':60,'時間':3600,'日':86400,'cm²':1,'m²':1e4,a:1e6,ha:1e8,'km²':1e10,'cm³':1,'m³':1e6};
 const num=v=>String(Math.round(v*1000)/1000);
@@ -304,8 +304,9 @@ function solveU(q){const big=UB[q.A]>UB[q.C],f=num(big?UB[q.A]/UB[q.C]:UB[q.C]/U
   return big?{rel,hint:`${rel} だよ。${q.v} ${q.A} は、${f} が ${q.v}こ ぶん`,lines:[`① ${rel}`,`② ${q.v} ${q.A} は、${f} が ${q.v}こ ぶんで ${q.x} ${q.C}`]}
     :{rel,hint:`${rel} だよ。${q.v} は、${f} が なんこ ぶんかな？`,lines:[`① ${rel}`,`② ${q.v} は、${f} が ${q.x}こ ぶん。だから ${q.x} ${q.C}`]}}
 const howU=q=>`<div class="how">${solveU(q).lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`;
-const GROUPS={k:'かんじ 1',j:'じゅくご',c:'かんじ 2',m:'九九',M:'19×19',S:'□の けいさん',U:'たんい'};
-const isK=g=>g==='k'||g==='j'||g==='c';
+KANJI.filter(u=>u.g&&!'kjc'.includes(u.g)).forEach(addKanji);   // あとから 足した グループは うしろに（ならびを かえない）
+const GROUPS={k:'かんじ 1',j:'じゅくご',c:'かんじ 2',d:'かんじ 3',m:'九九',M:'19×19',S:'□の けいさん',U:'たんい'};
+const isK=g=>g==='k'||g==='j'||g==='c'||g==='d';
 const B=v=>v==null?'□':v;
 const expr=(t,c,x)=>t.map(v=>v==null?(x==null?'□':x):v).join(' ')+' ＝ '+c;
 // 1つの しき（P op Q ＝ c、どちらかが □）→ [こたえ, せつめい, ヒント]
@@ -518,7 +519,7 @@ function review(){const p=pending().sort((a,b)=>rec0(b.key).w-rec0(a.key).w||(re
   if(p.length)run(shuf(uniq(p,N)),'ふくしゅう',null,null,true)}
 
 /* ---- ホーム ---- */
-const SECS=[{g:'k',ic:'✏️',c:'pri'},{g:'j',ic:'📝',c:'pri'},{g:'c',ic:'🎒',c:'pri'},{g:'m',ic:'✖️',c:'kk',mix:1},{g:'M',ic:'🔢',c:'kk',guide:1},{g:'S',ic:'🟦',c:'kk',guide:1},{g:'U',ic:'📏',c:'kk',guide:1}];
+const SECS=[{g:'k',ic:'✏️',c:'pri'},{g:'j',ic:'📝',c:'pri'},{g:'c',ic:'🎒',c:'pri'},{g:'d',ic:'🖋️',c:'pri'},{g:'m',ic:'✖️',c:'kk',mix:1},{g:'M',ic:'🔢',c:'kk',guide:1},{g:'S',ic:'🟦',c:'kk',guide:1},{g:'U',ic:'📏',c:'kk',guide:1}];
 const folded=g=>!!(st.set.fold&&st.set.fold[g]);
 function section(d){const t=totals(d.g),f=folded(d.g),nm=GROUPS[d.g];
   return `<h2 class="sh" data-f="${d.g}"><span class="chev">${f?'▶':'▼'}</span><span>${d.ic} ${nm}</span><small>${t.c} / ${t.n} もん クリア${t.c===t.n?' ⭐':''}${t.m?'　ふくしゅう '+t.m:''}</small>${d.guide?`<button class="link" data-h="${d.g}">📖 やりかた</button>`:''}</h2>`
@@ -527,7 +528,7 @@ function section(d){const t=totals(d.g),f=folded(d.g),nm=GROUPS[d.g];
 function bossTile(k,size){const b=beaten(k);return `<span class="tile bt ${b?'':'no'}" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.56)}px"><b>${MON[k%MON.length]}</b>${b?`<i>${'★'.repeat(Math.min(3,b))}</i>`:''}</span>`}
 const bossName=u=>(isK(u.g)&&u.g!=='k'?GROUPS[u.g]+' ':'')+u.t;
 // 大ボス：コーナーの ボスを ぜんぶ たおすと あらわれる。もんだいは コーナー ぜんぶから 出る
-const BIG={k:'👿',j:'🧙',c:'🧞',m:'👽',M:'💀',S:'🌋',U:'🗿'};
+const BIG={k:'👿',j:'🧙',c:'🧞',d:'🧚',m:'👽',M:'💀',S:'🌋',U:'🗿'};
 const bigBeat=g=>st.boss['B'+g]||0;
 const bigLeft=g=>UNITS.filter((u,k)=>u.g===g&&!beaten(k)).length;
 function bigTile(g,size){const b=bigBeat(g);return `<span class="tile bt big ${b?'':'no'}" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.56)}px"><b>${BIG[g]}</b>${b?`<i>${'★'.repeat(Math.min(3,b))}</i>`:''}</span>`}
@@ -725,7 +726,7 @@ function records(){
   <div class="bar"><button class="btn sm" id="ex">記録を書き出す</button><button class="btn sm" id="im">貼りつけた記録を読みこむ</button><button class="btn sm" id="rs">記録をすべて消す</button><button class="btn sm rev" id="rs2" hidden>本当に消す（元に戻せません）</button></div>
   <textarea id="tx" placeholder="ここに記録の文字列が出ます／貼りつけます"></textarea><p class="okline" id="bm"></p>
   <h2>このクイズについて</h2>
-  <p>「かんじ 1」は160字を、1字につき「よみ」「かき」の2問ずつ（320問）。「じゅくご」は、かんじ 1 と同じ字を使った音読み中心の熟語150語（300問）。「かんじ 2」は、その次の段階の200字（400問）です。どれも意味の近いものでまとまりに分けてあります。例文の、問われている語以外はひらがなで書いてあります。ホーム画面の各コーナーは、見出しを押すとたためます。九九は1〜9の段（81問）で、答えたあとに唱え方を表示します。唱え方は教科書によって一部ちがうことがあります。19×19は11〜19の段（各段 ×2〜×19、162問）で、「💡 ヒント」で分け方の図を、答えたあとに「10と残りに分ける」計算の手順を表示します。□の計算は、たし算・ひき算の式で □に入る数をもとめる問題（${UNITS.filter(u=>u.g==='S').length}種類・${every('S').length}問）で、3けたの数や、数が4つある式まであります。「たんい」は、長さ・かさ・重さ・時間・面積・体積の単位の換算（${UNITS.filter(u=>u.g==='U').length}種類・${every('U').length}問）で、2つの単位がまざった問題（2 km 300 m など）や小数の問題もあります。ヒントと、式を逆にたどる解き方の説明がつきます。</p></div>`;
+  <p>「かんじ 1」は160字を、1字につき「よみ」「かき」の2問ずつ（320問）。「じゅくご」は、かんじ 1 と同じ字を使った音読み中心の熟語150語（300問）。「かんじ 2」は、その次の段階の200字（400問）、「かんじ 3」は、さらに次の202字（404問。都道府県名に使う字をふくむ）です。どれも意味の近いものでまとまりに分けてあります。例文の、問われている語以外はひらがなで書いてあります。ホーム画面の各コーナーは、見出しを押すとたためます。九九は1〜9の段（81問）で、答えたあとに唱え方を表示します。唱え方は教科書によって一部ちがうことがあります。19×19は11〜19の段（各段 ×2〜×19、162問）で、「💡 ヒント」で分け方の図を、答えたあとに「10と残りに分ける」計算の手順を表示します。□の計算は、たし算・ひき算の式で □に入る数をもとめる問題（${UNITS.filter(u=>u.g==='S').length}種類・${every('S').length}問）で、3けたの数や、数が4つある式まであります。「たんい」は、長さ・かさ・重さ・時間・面積・体積の単位の換算（${UNITS.filter(u=>u.g==='U').length}種類・${every('U').length}問）で、2つの単位がまざった問題（2 km 300 m など）や小数の問題もあります。ヒントと、式を逆にたどる解き方の説明がつきます。</p></div>`;
   $.innerHTML=h;
   document.getElementById('bk').onclick=home;
   document.getElementById('lv').onclick=()=>{st.set.lv=lv()===2?1:2;save();records()};
